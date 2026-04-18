@@ -5,21 +5,44 @@ import (
 	"main/prettifier"
 	"os"
 	"fmt"
+	"io"
 )
+
+func printHelp() {
+	fmt.Println("itinerary usage:\ngo run . ./input.txt ./output.txt ./airport-lookup.csv")
+}
 
 func main(){
 	
 
-	if len(os.Args)!= 4 || os.Args[1]  == "-h" {
-		// printHelp()
-		print("8")
+	if len(os.Args)!= 4 {
+		fmt.Println("itinerary usage:\ngo run . ./input.txt ./output.txt ./airport-lookup.csv")
 		return
 	}
-	collection := os.Args[1]
-	airportpath := os.Args[3]
+	input_text := os.Args[1]
+	output_name := os.Args[2]
+	csv_file := os.Args[3]
+	if input_text[len(input_text)-4:] != ".txt" || output_name[len(output_name)-4:] != ".txt" || csv_file[len(csv_file)-4:] != ".csv" {
+		fmt.Println("Missing the correct files.\n")
+		printHelp()
+		return
+	}
 
-	output, _ := prettifier.GetInput(collection, airportpath)
+	output_text, err := prettifier.GetInput(input_text)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	output_file, err := os.Create(os.Args[2])
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	_, err = io.WriteString(output_file, output_text)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 
-	fmt.Println(output)
-
+	
 }
