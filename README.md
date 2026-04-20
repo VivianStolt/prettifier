@@ -57,8 +57,10 @@ The program performs strict validation. In the event of an error, no output file
 ```text
 Flight departure from #LHR (##EGLL) is scheduled for D(2024-10-12T14:30Z) at T12(2024-10-12T14:30Z).
 Arrival at #JFK will be at T24(2024-10-12T20:45-05:00).
+```
 
 ### Output Text
 ```text
 Flight departure from London Heathrow Airport (EGLL) is scheduled for 12 Oct 2024 at 02:30PM (+00:00).
 Arrival at John F. Kennedy International Airport will be at 20:45 (-05:00).
+```
