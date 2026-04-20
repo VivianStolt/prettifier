@@ -34,7 +34,11 @@ func GetInput(input_text string) (string, error) {
 
 	for scanner.Scan() {
 		line := scanner.Text()
-		newLine := re.ReplaceAllString(line, "\n")
+		newLine := re.ReplaceAllStringFunc(line, func(match string) string {
+			empty = true
+			return "\n"
+		})
+		newLine = strings.TrimSpace(newLine)
 		if newLine == "" {
 			if empty {
 				continue
@@ -43,10 +47,8 @@ func GetInput(input_text string) (string, error) {
 			list = append(list, newLine+"\n")
 			continue
 		}
-		if newLine != "" {
 
-			empty = false
-		}
+		empty = false
 		list = append(list, processline(newLine)+"\n")
 	}
 
