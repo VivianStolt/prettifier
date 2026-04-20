@@ -2,14 +2,15 @@ package airportfinder
 
 import (
 	"encoding/csv"
-	"os"
-	"io"
-	"strings"
 	"fmt"
-	."main/constants"
+	"io"
+	. "main/constants"
+	"os"
 	"slices"
+	"strings"
 )
-//map airports and cities
+
+// map airports and cities
 func CheckAirport(match string) string {
 
 	match = strings.TrimSpace(match)
@@ -28,15 +29,15 @@ func CheckAirport(match string) string {
 		os.Exit(0)
 	}
 
-	//Gives the header's order number 
-	h_name  := slices.Index(header, "name")
+	//Gives the header's order number
+	h_name := slices.Index(header, "name")
 	h_icao := slices.Index(header, "icao_code")
 	h_iata := slices.Index(header, "iata_code")
-	h_city :=  slices.Index(header, "municipality")
+	h_city := slices.Index(header, "municipality")
 	if h_name == -1 || h_icao == -1 || h_iata == -1 || h_city == -1 {
 		fmt.Println(Red + strings.Join(header, ",") + Reset)
 		fmt.Println(Red + Malformed + Reset)
-		os.Exit(0)		
+		os.Exit(0)
 	}
 	for {
 		row, err := r.Read()
@@ -48,18 +49,22 @@ func CheckAirport(match string) string {
 			fmt.Println(Red + Malformed + Reset)
 			os.Exit(0)
 		}
+		for _, i := range row {
+			if i == "" {
+				fmt.Println(Red + Malformed + Reset)
+				os.Exit(0)
+			}
+		}
 		name := row[h_name]
 		icao := row[h_icao]
 		iata := row[h_iata]
 		city := row[h_city]
 
-		
-		datamap["##" + icao] = name
-		datamap["*##" + icao] = city
-		datamap["#" + iata] = name
-		datamap["*#" + iata] = city
+		datamap["##"+icao] = name
+		datamap["*##"+icao] = city
+		datamap["#"+iata] = name
+		datamap["*#"+iata] = city
 	}
-
 
 	return datamap[match]
 }

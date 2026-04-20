@@ -2,21 +2,20 @@ package main
 
 import (
 	//"bufio"
-	"main/prettifier"
-	"os"
 	"fmt"
 	"io"
+	"main/prettifier"
+	"os"
 )
 
 func printHelp() {
 	fmt.Println("itinerary usage:\ngo run . ./input.txt ./output.txt ./airport-lookup.csv")
 }
 
-func main(){
-	
+func main() {
 
-	if len(os.Args)!= 4 {
-		fmt.Println("itinerary usage:\ngo run . ./input.txt ./output.txt ./airport-lookup.csv")
+	if len(os.Args) != 4 {
+		printHelp()
 		return
 	}
 	input_text := os.Args[1]
@@ -43,6 +42,4 @@ func main(){
 		fmt.Println(err)
 		return
 	}
-
-	
 }

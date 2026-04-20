@@ -1,5 +1,5 @@
-Your flight departs from #HAJM, ##LAX and your destination is *##EDDWOGIJDFCGIPÖIUDRPÖIGH.
-
+Your flight departs from ##HAJM, ##LAX and your destination is *##EDDWOGIJDFCGIPÖIUDRPÖIGH. #AET.
+#LAX
 
 
 haaAaaAAAhHaaaaaa!!!!!!! >;3 uwu

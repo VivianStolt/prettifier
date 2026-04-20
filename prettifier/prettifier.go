@@ -2,15 +2,18 @@ package prettifier
 
 import (
 	"bufio"
+	"fmt"
+	"main/airportfinder"
+	. "main/constants"
 	"os"
 	"regexp"
-	"time"
-	"main/airportfinder"
 	"strings"
-	."main/constants"
-	"fmt"
+	"time"
 )
+
 const TIME_FORMAT = "2006-01-02T15:04Z07:00"
+
+// Takes bla bla as input and return blabla
 func GetInput(input_text string) (string, error) {
 
 	file, err := os.Open(input_text)
@@ -28,20 +31,20 @@ func GetInput(input_text string) (string, error) {
 
 	var list []string
 	scanner := bufio.NewScanner(file)
-	
+
 	for scanner.Scan() {
 		line := scanner.Text()
-		newLine:= re.ReplaceAllString(line, "\n")
+		newLine := re.ReplaceAllString(line, "\n")
 		if newLine == "" {
 			if empty {
-				continue	
+				continue
 			}
 			empty = true
-			list = append(list, newLine + "\n")
+			list = append(list, newLine+"\n")
 			continue
-		} 
+		}
 		if newLine != "" {
-		
+
 			empty = false
 		}
 		list = append(list, processline(newLine)+"\n")
@@ -51,40 +54,45 @@ func GetInput(input_text string) (string, error) {
 }
 
 func processline(line string) string {
-	re := regexp.MustCompile(`((\*?)(#[A-Z]{3}))|((\*?)(##[A-Z]{4}))|((D|T12|T24)(\()(.*)(\)))`)
-	output := re.ReplaceAllStringFunc(line, func (match string)string {
+	re := regexp.MustCompile(`((?:^|[ \n]))(\*?##[A-Z]{4}|\*?#[A-Z]{3}|(?:D|T12|T24)\([^)]*\))((?:[ \n,.?!]|$))`)
+	output := re.ReplaceAllStringFunc(line, func(match string) string {
 		var result string
+		catch := re.FindStringSubmatch(match)
+		prefix, code, suffix := catch[1], catch[2], catch[3]
+
 		switch {
-		case match[0:2] == "*#" || match[0:1] == "#":
-			if airportfinder.CheckAirport(match) == ""{
-				result = match
-			}else{
-				result = airportfinder.CheckAirport(match)
+		case code[0:2] == "*#" || string(code[0]) == "#":
+
+			if airportfinder.CheckAirport(code) == "" {
+				result = code
+			} else {
+				result = airportfinder.CheckAirport(code)
 			}
-		case match[0:1] == "D":
-			raw := match[2:len(match)-1]
+		case code[0:1] == "D":
+			raw := code[2 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
-			if err != nil { 
+			if err != nil {
 				return raw
 			}
 			result = tm.Format("2 Jan 2006")
-		case match[0:3] == "T12":
-			raw := match[4:len(match)-1]
+		case code[0:3] == "T12":
+			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
-			if err != nil { 
+			if err != nil {
 				return raw
 			}
 			result = tm.Format("03:04PM (-07:00)")
-		case match[0:3] == "T24":
-			raw := match[4:len(match)-1]
+		case code[0:3] == "T24":
+			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
-			if err != nil { 
+			if err != nil {
 				return raw
 			}
 			result = tm.Format("15:04 (-07:00)")
 		}
-		return result
+		return prefix + result + suffix
 	})
 	return output
 }
- // kuukausi=01, päivä=02, tunti=15/03PM, minuutti=04, sekuntti=05, vuosi=2006, zulu-time=Z07:00
+
+// kuukausi=01, päivä=02, tunti=15/03PM, minuutti=04, sekuntti=05, vuosi=2006, zulu-time=Z07:00
