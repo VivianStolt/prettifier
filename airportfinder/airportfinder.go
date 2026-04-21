@@ -28,6 +28,13 @@ func CheckAirport(match string) string {
 		fmt.Println(Red + Malformed + Reset)
 		os.Exit(0)
 	}
+	for _, i := range header {
+
+		if i == "" {
+			fmt.Println(Red + Malformed + Reset)
+			os.Exit(0)
+		}
+	}
 
 	//Gives the header's order number
 	h_name := slices.Index(header, "name")

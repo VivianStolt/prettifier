@@ -11,16 +11,10 @@ import (
 	"time"
 )
 
-const TIME_FORMAT = "2006-01-02T15:04Z07:00"
-
 // Takes bla bla as input and return blabla
 func GetInput(input_text string) (string, error) {
 
 	file, err := os.Open(input_text)
-	if os.IsNotExist(err) {
-		fmt.Println(Red + File_Not_Found + Reset)
-		os.Exit(0)
-	}
 	if err != nil {
 		fmt.Println(Red + File_Not_Found + Reset)
 		os.Exit(0)
@@ -66,7 +60,7 @@ func processline(line string) string {
 		case code[0:2] == "*#" || string(code[0]) == "#":
 
 			if airportfinder.CheckAirport(code) == "" {
-				result = code
+				result = prefix + code + suffix
 			} else {
 				result = airportfinder.CheckAirport(code)
 			}
@@ -74,21 +68,21 @@ func processline(line string) string {
 			raw := code[2 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
 			if err != nil {
-				return raw
+				return prefix + code + suffix
 			}
 			result = tm.Format("2 Jan 2006")
 		case code[0:3] == "T12":
 			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
 			if err != nil {
-				return raw
+				return prefix + code + suffix
 			}
 			result = tm.Format("03:04PM (-07:00)")
 		case code[0:3] == "T24":
 			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
 			if err != nil {
-				return raw
+				return prefix + code + suffix
 			}
 			result = tm.Format("15:04 (-07:00)")
 		}
