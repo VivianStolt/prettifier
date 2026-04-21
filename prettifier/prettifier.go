@@ -27,7 +27,7 @@ func GetInput(input_text string) (string, error) {
 	}
 	defer file.Close()
 	empty := false
-	re := regexp.MustCompile(`(\\r|\\f|\\v|\\n)`)
+	re := regexp.MustCompile(`(\\r|\\f|\\v|\\n|\x{000D}|\x{000C}|\x{000A}|\x{000B})`)
 
 	var list []string
 	scanner := bufio.NewScanner(file)
