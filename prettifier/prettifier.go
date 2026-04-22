@@ -77,7 +77,7 @@ func processline(line string) string {
 			if err != nil {
 				return prefix + code + suffix
 			}
-			result = tm.Format("2 Jan 2006")
+			result = tm.Format("02 Jan 2006")
 		case code[0:3] == "T12":
 			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
