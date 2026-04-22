@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Takes bla bla as input and return blabla
+// Trims the vertical whitespace and goes through the input file and calls processline() function
 func GetInput(input_text string) (string, error) {
 
 	file, err := os.Open(input_text)
@@ -49,6 +49,7 @@ func GetInput(input_text string) (string, error) {
 	return strings.Join(list, ""), err
 }
 
+// Uses regex to find patterns and replaces them with correct csv correspodence and time format
 func processline(line string) string {
 	nomemory := `?:`
 	frontchecker := `^|[ \n]`
