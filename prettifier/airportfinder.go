@@ -1,4 +1,4 @@
-package airportfinder
+package prettifier
 
 import (
 	"encoding/csv"
@@ -11,14 +11,12 @@ import (
 	"strings"
 )
 
-// map airports and cities
-func CheckAirport(match string) string {
-
-	match = strings.TrimSpace(match)
-	file, err := os.Open(os.Args[3])
+// maps airports and cities
+func CheckAirport(input string) (map[string]string, error) {
+	file, err := os.Open(input)
 	if err != nil {
 		fmt.Println(Red + CSV_Not_Found + Reset)
-		os.Exit(0)
+		return nil, err
 	}
 	r := csv.NewReader(file)
 	datamap := make(map[string]string)
@@ -27,12 +25,12 @@ func CheckAirport(match string) string {
 	header, _ := r.Read()
 	if len(header) != 6 {
 		fmt.Println(Red + Malformed + Reset)
-		os.Exit(0)
+		return nil, err
 	}
 	for _, i := range header {
 		if strings.TrimSpace(i) == "" {
 			fmt.Println(Red + Malformed + Reset)
-			os.Exit(0)
+			return nil, err
 		}
 	}
 
@@ -46,23 +44,24 @@ func CheckAirport(match string) string {
 	if h_name == -1 || h_icao == -1 || h_iata == -1 || h_city == -1 || h_iso == -1 || h_coordinates == -1 {
 		fmt.Println(Red + strings.Join(header, ",") + Reset)
 		fmt.Println(Red + Malformed + Reset)
-		os.Exit(0)
+		return nil, err
 	}
 	for {
 		row, err := r.Read()
 		if err == io.EOF {
 			break
 		}
+
 		if len(row) != 6 {
 			fmt.Println(len(row))
 			fmt.Println(Red + Malformed + Reset)
-			os.Exit(0)
+			return nil, err
 		}
 
 		for _, i := range row {
 			if strings.TrimSpace(i) == "" {
 				fmt.Println(Red + Malformed + Reset)
-				os.Exit(0)
+				return nil, err
 			}
 		}
 		reicao := regexp.MustCompile(`[A-Z]{4}`)
@@ -73,12 +72,14 @@ func CheckAirport(match string) string {
 		city := row[h_city]
 		if len(icao) != 4 || len(iata) != 3 {
 			fmt.Println(Red + Malformed + Reset)
-			os.Exit(0)
+			return nil, err
 		}
 
 		if !reicao.MatchString(icao) || !reiata.MatchString(iata) {
+			fmt.Println(icao)
+			fmt.Println(iata)
 			fmt.Println(Red + Malformed + Reset)
-			os.Exit(0)
+			return nil, err
 		}
 
 		datamap["##"+icao] = name
@@ -87,5 +88,5 @@ func CheckAirport(match string) string {
 		datamap["*#"+iata] = city
 	}
 
-	return datamap[match]
+	return datamap, err
 }

@@ -7,3 +7,11 @@
 7. T24(2084-04-13T17:54Z)
 8. T24(2024-07-23T15:29-11:00)
 9. T24(2042-09-01T21:43Z)
+
+Your flight departs from #HAJ, and your destination is *##EDDW.
+
+
+
+
+
+        

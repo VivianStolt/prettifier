@@ -2,8 +2,6 @@ package prettifier
 
 import (
 	"bufio"
-	"fmt"
-	"main/airportfinder"
 	. "main/constants"
 	"os"
 	"regexp"
@@ -12,20 +10,20 @@ import (
 )
 
 // Trims the vertical whitespace and goes through the input file and calls processline() function
-func GetInput(input_text string) (string, error) {
+func GetInput(input_text string, datamap map[string]string) (string, error) {
 
 	file, err := os.Open(input_text)
 	if err != nil {
-		fmt.Println(Red + File_Not_Found + Reset)
-		os.Exit(0)
+		return "", err
 	}
 	defer file.Close()
 	empty := false
-	re := regexp.MustCompile(`(\\r|\\f|\\v|\\n|\x{000D}|\x{000C}|\x{000A}|\x{000B})`)
+	re := regexp.MustCompile(`(\x{000D}|\x{000C}|\x{000A}|\x{000B})`)
 
 	var list []string
 	scanner := bufio.NewScanner(file)
-
+	//reader := bufio.NewReader(file) better for whole file --------> os.ReadFile(file)
+	//text := reader.ReadAll()
 	for scanner.Scan() {
 		line := scanner.Text()
 		newLine := re.ReplaceAllStringFunc(line, func(match string) string {
@@ -43,14 +41,14 @@ func GetInput(input_text string) (string, error) {
 		}
 
 		empty = false
-		list = append(list, processline(newLine)+"\n")
+		list = append(list, processline(newLine, datamap)+"\n") //Check Builder
 	}
 
 	return strings.Join(list, ""), err
 }
 
 // Uses regex to find patterns and replaces them with correct csv correspodence and time format
-func processline(line string) string {
+func processline(line string, datamap map[string]string) string {
 	nomemory := `?:`
 	frontchecker := `^|[ \n]`
 	hashchecker := `\*?##[A-Z]{4}|\*?#[A-Z]{3}`
@@ -66,10 +64,10 @@ func processline(line string) string {
 		switch {
 		case code[0:2] == "*#" || string(code[0]) == "#":
 
-			if airportfinder.CheckAirport(code) == "" {
+			if datamap[code] == "" {
 				result = prefix + code + suffix
 			} else {
-				result = airportfinder.CheckAirport(code)
+				result = datamap[code]
 			}
 		case code[0:1] == "D":
 			raw := code[2 : len(code)-1]
@@ -77,7 +75,7 @@ func processline(line string) string {
 			if err != nil {
 				return prefix + code + suffix
 			}
-			result = tm.Format("02 Jan 2006")
+			result = tm.Format("Mon 02 Jan 2006")
 		case code[0:3] == "T12":
 			raw := code[4 : len(code)-1]
 			tm, err := time.Parse(TIME_FORMAT, raw)
@@ -98,4 +96,4 @@ func processline(line string) string {
 	return output
 }
 
-// kuukausi=01, päivä=02, tunti=15/03PM, minuutti=04, sekuntti=05, vuosi=2006, zulu-time=Z07:00
+// kuukausi=01, Mon päivä=02, tunti=15/03PM, minuutti=04, sekuntti=05, vuosi=2006, zulu-time=Z07:00
