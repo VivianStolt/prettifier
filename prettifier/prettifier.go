@@ -50,7 +50,13 @@ func GetInput(input_text string) (string, error) {
 }
 
 func processline(line string) string {
-	re := regexp.MustCompile(`((?:^|[ \n]))(\*?##[A-Z]{4}|\*?#[A-Z]{3}|(?:D|T12|T24)\([^)]*\))((?:[ \n,.?!]|$))`)
+	nomemory := `?:`
+	frontchecker := `^|[ \n]`
+	hashchecker := `\*?##[A-Z]{4}|\*?#[A-Z]{3}`
+	timeformat := `(?:D|T12|T24)`
+	anythingbutbracket := `\([^)]*\)`
+	endingchecker := `(?:[ \n,.?!]|$)`
+	re := regexp.MustCompile(`((` + nomemory + frontchecker + `))(` + hashchecker + `|` + timeformat + anythingbutbracket + `)(` + endingchecker + `)`)
 	output := re.ReplaceAllStringFunc(line, func(match string) string {
 		var result string
 		catch := re.FindStringSubmatch(match)

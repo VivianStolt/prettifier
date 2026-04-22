@@ -6,6 +6,7 @@ import (
 	"io"
 	. "main/constants"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -29,8 +30,7 @@ func CheckAirport(match string) string {
 		os.Exit(0)
 	}
 	for _, i := range header {
-
-		if i == "" {
+		if strings.TrimSpace(i) == "" {
 			fmt.Println(Red + Malformed + Reset)
 			os.Exit(0)
 		}
@@ -41,7 +41,9 @@ func CheckAirport(match string) string {
 	h_icao := slices.Index(header, "icao_code")
 	h_iata := slices.Index(header, "iata_code")
 	h_city := slices.Index(header, "municipality")
-	if h_name == -1 || h_icao == -1 || h_iata == -1 || h_city == -1 {
+	h_iso := slices.Index(header, "iso_country")
+	h_coordinates := slices.Index(header, "coordinates")
+	if h_name == -1 || h_icao == -1 || h_iata == -1 || h_city == -1 || h_iso == -1 || h_coordinates == -1 {
 		fmt.Println(Red + strings.Join(header, ",") + Reset)
 		fmt.Println(Red + Malformed + Reset)
 		os.Exit(0)
@@ -56,16 +58,28 @@ func CheckAirport(match string) string {
 			fmt.Println(Red + Malformed + Reset)
 			os.Exit(0)
 		}
+
 		for _, i := range row {
-			if i == "" {
+			if strings.TrimSpace(i) == "" {
 				fmt.Println(Red + Malformed + Reset)
 				os.Exit(0)
 			}
 		}
+		reicao := regexp.MustCompile(`[A-Z]{4}`)
+		reiata := regexp.MustCompile(`[A-Z]{3}`)
 		name := row[h_name]
 		icao := row[h_icao]
 		iata := row[h_iata]
 		city := row[h_city]
+		if len(icao) != 4 || len(iata) != 3 {
+			fmt.Println(Red + Malformed + Reset)
+			os.Exit(0)
+		}
+
+		if !reicao.MatchString(icao) || !reiata.MatchString(iata) {
+			fmt.Println(Red + Malformed + Reset)
+			os.Exit(0)
+		}
 
 		datamap["##"+icao] = name
 		datamap["*##"+icao] = city
